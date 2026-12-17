@@ -52,6 +52,7 @@ function enviarFormulario(e) {
   const nombre  = document.getElementById('nombre').value.trim();
   const tel     = document.getElementById('telefono').value.trim();
   const fecha   = document.getElementById('fecha').value;
+  const zona    = document.getElementById('zona').value;
   const paquete = document.getElementById('paquete').value;
   const mensaje = document.getElementById('mensaje').value.trim();
 
@@ -60,6 +61,7 @@ function enviarFormulario(e) {
 👤 *Nombre:* ${nombre}
 📱 *Teléfono:* ${tel}
 📅 *Fecha del evento:* ${fecha || 'Por definir'}
+📍 *Zona:* ${zona}
 🎧 *Paquete:* ${paquete || 'Por consultar'}
 💬 *Mensaje:* ${mensaje || 'Sin mensaje adicional'}`;
 

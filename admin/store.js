@@ -17,18 +17,18 @@ export async function ready() { try { data = (await idbGet()) || {}; } catch { d
 const persist = () => { clearTimeout(timer); timer = setTimeout(() => idbSet(data), 250); };
 const notify = () => subs.forEach((f) => f());
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const put = (path, d) => { data[path] = clone(d); if (PUBLICO(path)) data['meta/estado'] = { pendiente: true }; };
+const put = (path, d) => { data[path] = clone(d); if (PUBLICO(path)) data['meta/estado'] = { ...data['meta/estado'], pendiente: true }; };
 
 export const collection = (_, name) => ({ col: name });
 export const doc = (a, c, i) => (a && a.col ? { path: a.col + '/' + Math.random().toString(36).slice(2, 10) } : { path: c + '/' + i });
 export const setDoc = async (r, d) => { put(r.path, d); persist(); notify(); };
-export const deleteDoc = async (r) => { delete data[r.path]; if (PUBLICO(r.path)) data['meta/estado'] = { pendiente: true }; persist(); notify(); };
+export const deleteDoc = async (r) => { delete data[r.path]; if (PUBLICO(r.path)) data['meta/estado'] = { ...data['meta/estado'], pendiente: true }; persist(); notify(); };
 export const writeBatch = () => {
   const ops = [];
   return {
     set: (r, d) => ops.push(() => put(r.path, d)),
     update: (r, d) => ops.push(() => put(r.path, { ...data[r.path], ...d })),
-    delete: (r) => ops.push(() => { delete data[r.path]; if (PUBLICO(r.path)) data['meta/estado'] = { pendiente: true }; }),
+    delete: (r) => ops.push(() => { delete data[r.path]; if (PUBLICO(r.path)) data['meta/estado'] = { ...data['meta/estado'], pendiente: true }; }),
     commit: async () => { ops.forEach((f) => f()); persist(); notify(); },
   };
 };
@@ -41,6 +41,7 @@ export const onSnapshot = (t, next) => {
 export const exportAll = () => clone(data);
 export const importAll = async (obj) => { data = clone(obj); persist(); notify(); };
 export const resetPublic = async () => { Object.keys(data).forEach((k) => PUBLICO(k) && delete data[k]); data['meta/estado'] = { pendiente: false }; persist(); notify(); };
-export const marcarPublicado = async () => { data['meta/estado'] = { pendiente: false }; persist(); notify(); };
+export const marcarPublicado = async (sync) => { data['meta/estado'] = { pendiente: false, sync: sync || data['meta/estado']?.sync || '' }; persist(); notify(); };
+export const syncActual = () => data['meta/estado']?.sync || '';
 export const pendiente = () => !!data['meta/estado']?.pendiente;
 export const flush = () => idbSet(data);

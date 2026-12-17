@@ -400,3 +400,7 @@ body {
 /* Candado de acceso al panel (discreto) */
 .admin-lock { text-decoration: none; font-size: 0.7rem; margin-left: 0.4rem; opacity: 0.12; filter: grayscale(1); transition: opacity 0.2s; }
 .admin-lock:hover, .admin-lock:focus { opacity: 0.7; }
+
+/* Aviso de zona bajo los paquetes */
+.zona-nota { margin-top: 1.5rem; padding: 0.9rem 1.1rem; background: var(--panel); border: 1px solid var(--borde); border-left: 3px solid var(--magenta); border-radius: 8px; font-size: 0.95rem; color: var(--texto); }
+.zona-nota:empty { display: none; }

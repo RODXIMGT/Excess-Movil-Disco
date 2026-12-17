@@ -23,6 +23,13 @@ Agrega a tu sitio actual un panel en `/admin` para editar paquetes, fotos, hacer
    - **Galería → Importar las 5 fotos actuales** (o sube nuevas).
    - **Ajustes →** revisa el WhatsApp, emisores (Rodrigo / Alexia), artículos y condiciones.
 
+## Precios y zona
+- **Paquetes web → "Subir o bajar todos los precios"**: pones % o monto fijo, redondeo (Q50, Q25…), ves la vista previa y aplicas; luego **Publicar cambios**. Cada paquete también se puede editar uno por uno.
+- **Ajustes → Aviso de zona**: texto que sale bajo los paquetes ("fuera de la capital el costo puede variar…"). Vacío = se oculta.
+- El formulario del sitio pregunta la **zona del evento** y viaja en el mensaje de WhatsApp.
+- En la cotización hay una casilla **"Evento fuera de la capital"** que agrega la nota de traslado al PDF.
+- Si publicas desde otro equipo o editas `data/site.json` a mano, el panel detecta la versión más nueva al entrar y la carga (si no tienes cambios sin publicar).
+
 ## Notas
 - **Fotos:** se reducen a ~1280 px y se guardan dentro de Firestore (no requieren Firebase Storage ni plan de pago). Sirve para decenas de fotos; si algún día son cientos, conviene migrar a Storage/Cloudinary.
 - **Seguridad:** la clave de `firebaseConfig` es pública por diseño. Lo que protege los datos son las reglas: el público solo lee paquetes, galería y `config/sitio`; cotizaciones, pagos y ajustes internos son solo para los correos admin.

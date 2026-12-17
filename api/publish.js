@@ -26,6 +26,7 @@ module.exports = async (req, res) => {
     const sitio = {};
     if (body.sitio?.whatsapp) sitio.whatsapp = String(body.sitio.whatsapp).replace(/\D/g, '').slice(0, 15);
     if (body.sitio?.descPaquetes !== undefined) sitio.descPaquetes = String(body.sitio.descPaquetes).slice(0, 200);
+    if (body.sitio?.notaZona !== undefined) sitio.notaZona = String(body.sitio.notaZona).slice(0, 300);
     if (body.sitio?.notaGaleria !== undefined) sitio.notaGaleria = String(body.sitio.notaGaleria).slice(0, 200);
 
     // estado actual en el repo (para saber qué fotos ya no se usan)
@@ -60,7 +61,7 @@ module.exports = async (req, res) => {
     const nt = await gh(`/repos/${repo}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
     const nc = await gh(`/repos/${repo}/git/commits`, { method: 'POST', body: JSON.stringify({ message: 'Panel: actualiza paquetes y galería', tree: nt.sha, parents: [ref.object.sha] }) });
     await gh(`/repos/${repo}/git/refs/heads/${branch}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) });
-    res.status(200).json({ ok: true, galeria });
+    res.status(200).json({ ok: true, galeria, actualizado: site.actualizado });
   } catch (e) {
     res.status(500).json({ error: String(e.message || e) });
   }

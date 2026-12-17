@@ -1,10 +1,12 @@
 {
- "actualizado": "2026-11-10T04:53:26.130Z",
- "sitio": {},
+ "actualizado": "2026-12-17T21:37:09.000Z",
+ "sitio": {
+  "notaZona": "Precios para la ciudad de Guatemala y área metropolitana. Fuera de la capital el costo puede variar según la distancia: consúltanos y te cotizamos el traslado."
+ },
  "paquetes": [
   {
    "nombre": "Básico",
-   "precio": 1500,
+   "precio": 2000,
    "destacado": "",
    "items": [
     "2 Bocinas JBL",
@@ -19,7 +21,7 @@
   },
   {
    "nombre": "Estándar",
-   "precio": 2300,
+   "precio": 2800,
    "destacado": "popular",
    "items": [
     "4 Bocinas JBL",
@@ -35,7 +37,7 @@
   },
   {
    "nombre": "Premium",
-   "precio": 3000,
+   "precio": 4000,
    "destacado": "",
    "items": [
     "6 Bocinas JBL",
@@ -52,7 +54,7 @@
   },
   {
    "nombre": "VIP",
-   "precio": 3500,
+   "precio": 5000,
    "destacado": "vip",
    "items": [
     "6 Bocinas JBL",

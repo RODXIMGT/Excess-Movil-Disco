@@ -1,4 +1,4 @@
-import { ready, collection, doc, onSnapshot, setDoc, deleteDoc, writeBatch, exportAll, importAll, resetPublic, marcarPublicado, pendiente, flush } from './store.js';
+import { ready, collection, doc, onSnapshot, setDoc, deleteDoc, writeBatch, exportAll, importAll, resetPublic, marcarPublicado, syncActual, pendiente, flush } from './store.js';
 
 const db = {};
 const imgSrc = (u) => (String(u).startsWith('data:') || /^https?:/.test(u) ? u : '../' + u);
@@ -33,11 +33,12 @@ const DEF_INTERNO = {
   anticipoPct: 50, vigenciaDias: 15,
   terminos: '• Para reservar la fecha se requiere el anticipo indicado. Sin anticipo la fecha no queda apartada.\n• El saldo se cancela el día del evento, antes de iniciar el servicio.\n• Esta cotización es válida por el tiempo indicado y está sujeta a disponibilidad de fecha.\n• Las horas adicionales se cobran por aparte y se acuerdan con anticipación.\n• Los cambios de fecha o de lugar deben avisarse con al menos 8 días de anticipación.',
 };
+const ZONA_DEF = 'Precios para la ciudad de Guatemala y área metropolitana. Fuera de la capital el costo puede variar según la distancia: consúltanos y te cotizamos el traslado.';
 const PAQ_ACTUALES = [
-  { nombre: 'Básico', precio: 1500, destacado: '', items: ['2 Bocinas JBL', '1 Subwoofer 18"', '4 Luces LED', 'Stand de luces', '5 horas de servicio', 'Música al gusto'] },
-  { nombre: 'Estándar', precio: 2300, destacado: 'popular', items: ['4 Bocinas JBL', '4 Lámparas audio-color', '2 Mini cabezas móviles', 'Stand de luces', 'TV 50"', '5 horas de servicio', 'Música al gusto'] },
-  { nombre: 'Premium', precio: 3000, destacado: '', items: ['6 Bocinas JBL', '4 Lámparas audio-color', '2 Cristal Ball LED', '2 Mini cabezas móviles', 'Stand de luces', 'TV 50"', '5 horas de servicio', 'Música al gusto'] },
-  { nombre: 'VIP', precio: 3500, destacado: 'vip', items: ['6 Bocinas JBL', '4 Bocinas Sub piso 15"', '8 Lámparas audio-color', '2 Cristal Ball LED', '4 Mini cabezas móviles', 'Trusas para luces', 'TV 50"', '5 horas de servicio', 'Música al gusto'] },
+  { nombre: 'Básico', precio: 2000, destacado: '', items: ['2 Bocinas JBL', '1 Subwoofer 18"', '4 Luces LED', 'Stand de luces', '5 horas de servicio', 'Música al gusto'] },
+  { nombre: 'Estándar', precio: 2800, destacado: 'popular', items: ['4 Bocinas JBL', '4 Lámparas audio-color', '2 Mini cabezas móviles', 'Stand de luces', 'TV 50"', '5 horas de servicio', 'Música al gusto'] },
+  { nombre: 'Premium', precio: 4000, destacado: '', items: ['6 Bocinas JBL', '4 Lámparas audio-color', '2 Cristal Ball LED', '2 Mini cabezas móviles', 'Stand de luces', 'TV 50"', '5 horas de servicio', 'Música al gusto'] },
+  { nombre: 'VIP', precio: 5000, destacado: 'vip', items: ['6 Bocinas JBL', '4 Bocinas Sub piso 15"', '8 Lámparas audio-color', '2 Cristal Ball LED', '4 Mini cabezas móviles', 'Trusas para luces', 'TV 50"', '5 horas de servicio', 'Música al gusto'] },
 ];
 
 // ───────── estado ─────────
@@ -66,7 +67,7 @@ async function entrar() {
 async function iniciar() {
   logged = true; $('#login').hidden = true; $('#app').hidden = false;
   const traer = !(await ready());
-  if (traer) await importarPublicado();
+  if (traer) await importarPublicado(); else await revisarRemoto();
   listen(); rerender(true);
 }
 async function importarPublicado() {
@@ -76,7 +77,16 @@ async function importarPublicado() {
     (j.paquetes || []).forEach((p, i) => bt.set(doc(collection(db, 'paquetes')), { ...p, orden: i }));
     (j.galeria || []).forEach((g, i) => bt.set(doc(collection(db, 'galeria')), { ...g, orden: i }));
     if (j.sitio && Object.keys(j.sitio).length) bt.set(doc(db, 'config', 'sitio'), j.sitio);
-    await bt.commit(); await marcarPublicado();
+    await bt.commit(); await marcarPublicado(j.actualizado || '');
+  } catch {}
+}
+async function revisarRemoto() {
+  try {
+    const r = await fetch('../data/site.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const j = await r.json();
+    if (!j.actualizado || j.actualizado <= syncActual()) return;
+    if (!pendiente()) { await resetPublic(); await importarPublicado(); toast('Se cargó la versión publicada más reciente'); }
+    else toast('⚠ Hay una versión publicada más nueva y tienes cambios sin publicar. Si publicas se sobrescribe. Para recargarla: Ajustes → Descartar cambios.');
   } catch {}
 }
 async function login() {
@@ -103,7 +113,7 @@ async function publicar() {
     const bt = writeBatch(db);
     S.galeria.forEach((g) => bt.delete(doc(db, 'galeria', g.id)));
     j.galeria.forEach((g, i) => bt.set(doc(collection(db, 'galeria')), { ...g, orden: i }));
-    await bt.commit(); await marcarPublicado();
+    await bt.commit(); await marcarPublicado(j.actualizado);
     toast('Publicado ✔ — se verá en el sitio en ~1 minuto');
   } catch (e) { toast(e.message); }
   b.disabled = false; barraPub();
@@ -220,6 +230,7 @@ function formCot() {
   <div class="row">${f('cliente.nombre', 'Cliente')}${f('cliente.tel', 'Teléfono', 'tel')}${f('cliente.email', 'Correo', 'email')}</div>
   <div class="row mt">${f('evento.tipo', 'Tipo de evento')}${f('evento.fecha', 'Fecha', 'date')}${f('evento.inicio', 'Hora inicio', 'time')}${f('evento.fin', 'Hora fin', 'time')}${f('evento.personas', 'Personas', 'number')}</div>
   <div class="mt">${f('evento.lugar', 'Lugar del evento')}</div>
+  <label class="mt" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:.5rem;text-transform:none;letter-spacing:0;font-size:.95rem"><input type="checkbox" data-k="fueraCapital" style="width:auto" ${c.fueraCapital ? 'checked' : ''}> Evento fuera de la capital (el traslado se cotiza aparte; agrégalo como artículo "Transporte fuera de la ciudad")</label>
   <div class="card mt"><h3>Paquete base y artículos</h3>
     <div class="row mt"><label>Paquete base<select id="selPaq"><option value="">Elegir paquete…</option>${S.paquetes.map((p) => `<option value="${p.id}">${esc(p.nombre)} — ${Q(p.precio)}</option>`).join('')}</select></label>
     <label>Artículo adicional<select id="selArt"><option value="">Elegir artículo…</option>${S.interno.articulos.map((a) => `<option value="${a.id}">${esc(a.desc)} — ${Q(a.precio)}</option>`).join('')}</select></label>
@@ -288,7 +299,7 @@ $('#modalCard').addEventListener('input', (e) => {
   const t = e.target;
   if (!CQ) return;
   if (t.id === 'incluye') { CQ.incluye = t.value.split('\n').map((s) => s.trim()).filter(Boolean); return; }
-  if (t.dataset.k) { let v = t.value; if (['descuento', 'anticipoPct', 'vigenciaDias'].includes(t.dataset.k)) v = Number(v) || 0; setPath(CQ, t.dataset.k, v); pintaTotales(); }
+  if (t.dataset.k) { let v = t.type === 'checkbox' ? t.checked : t.value; if (['descuento', 'anticipoPct', 'vigenciaDias'].includes(t.dataset.k)) v = Number(v) || 0; setPath(CQ, t.dataset.k, v); pintaTotales(); }
   else if (t.dataset.i) { const n = +t.closest('.li').dataset.n; CQ.items[n][t.dataset.i] = t.dataset.i === 'desc' ? t.value : Number(t.value) || 0; pintaTotales(); const li = t.closest('.li'); li.children[3].textContent = Q(CQ.items[n].qty * CQ.items[n].precio); }
 });
 $('#modalCard').addEventListener('change', async (e) => {
@@ -369,6 +380,7 @@ function paperHTML(q) {
    <div class="tot"><div><span>Subtotal</span><span>${Q(c.sub)}</span></div>${q.descuento ? `<div><span>Descuento</span><span>− ${Q(q.descuento)}</span></div>` : ''}<div class="g"><span>TOTAL</span><span>${Q(c.total)}</span></div>
    ${q.anticipoPct > 0 ? `<div><span>Anticipo para reservar (${q.anticipoPct}%)</span><b>${Q(c.anticipo)}</b></div><div><span>Saldo el día del evento</span><span>${Q(r2(c.total - c.anticipo))}</span></div>` : ''}</div>
    ${q.notaCliente ? `<h4>Notas</h4><div class="term">${esc(q.notaCliente)}</div>` : ''}
+   ${q.fueraCapital ? `<div class="term" style="color:#b0134f;margin-top:10px"><b>Evento fuera de la capital:</b> el costo de traslado y viáticos varía según la distancia y se confirma por aparte.</div>` : ''}
    <h4>Condiciones</h4><div class="term">${esc(S.interno.terminos)}</div>
   </div>
   <div class="ft"><span>Atiende: <b>${esc(em.nombre)}</b>${em.cargo ? ' · ' + esc(em.cargo) : ''}</span><span>Cel. <b>${esc(em.tel)}</b>${em.email ? ' · ' + esc(em.email) : ''}</span></div></div>`;
@@ -405,7 +417,13 @@ function vPaq(v) {
   v.innerHTML = `<div class="bar"><h2>Paquetes del sitio web</h2><div style="display:flex;gap:.5rem;flex-wrap:wrap">
     ${S.paquetes.length ? '' : '<button class="btn btn-pink" data-seedpaq>Importar los 4 paquetes actuales</button>'}
     <button class="btn btn-primary" data-addpaq>+ Nuevo paquete</button></div></div>
-    <p class="muted">Lo que guardes aquí se muestra en la página pública (sección Paquetes y selector del formulario) al instante.</p>
+    ${S.paquetes.length ? `<div class="card mt"><h3>Subir o bajar todos los precios</h3>
+      <div class="row mt"><label>Cambio<input id="bkVal" type="number" step="any" value="10"></label>
+      <label>Tipo<select id="bkTipo"><option value="pct">% (porcentaje)</option><option value="q">Q (monto fijo)</option></select></label>
+      <label>Redondear a<select id="bkRed"><option value="50">Q50</option><option value="25">Q25</option><option value="100">Q100</option><option value="1">Q1</option></select></label>
+      <label>&nbsp;<button class="btn btn-pink" data-bulk>Aplicar a todos</button></label></div>
+      <p class="muted mt" id="bkPrev"></p></div>` : ''}
+    <p class="muted mt">Lo que guardes aquí se muestra en la página pública (sección Paquetes y selector del formulario) al instante.</p>
     <div class="grid g3 mt" id="paqGrid">${S.paquetes.map((p, n) => `
     <div class="card" data-id="${p.id}">
       <label>Nombre<input data-f="nombre" value="${esc(p.nombre)}"></label>
@@ -416,9 +434,17 @@ function vPaq(v) {
       <label class="mt" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:.5rem"><input type="checkbox" data-f="activo" style="width:auto" ${p.activo !== false ? 'checked' : ''}> Visible en el sitio</label>
       <div class="photo"><div class="acts"><button class="btn btn-sm btn-primary" data-save>Guardar</button><button class="btn btn-sm" data-mv="-1" ${n === 0 ? 'disabled' : ''}>←</button><button class="btn btn-sm" data-mv="1" ${n === S.paquetes.length - 1 ? 'disabled' : ''}>→</button><button class="btn btn-sm btn-danger" data-del>Eliminar</button></div></div>
     </div>`).join('')}</div>`;
-  v.oninput = () => { S.dirty = true; };
+  const nuevoPrecio = (p) => { const val = Number($('#bkVal').value) || 0, red = Number($('#bkRed').value) || 1; const base = $('#bkTipo').value === 'pct' ? p.precio * (1 + val / 100) : p.precio + val; return Math.max(0, Math.round(base / red) * red); };
+  const prev = () => { const el = $('#bkPrev'); if (el) el.textContent = S.paquetes.map((p) => `${p.nombre}: ${Q(p.precio)} → ${Q(nuevoPrecio(p))}`).join('  ·  '); };
+  prev();
+  v.oninput = (e) => { if (e.target.id && e.target.id.startsWith('bk')) return prev(); S.dirty = true; };
   v.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.bulk !== undefined) {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Confirmar cambio'; return; }
+      const bt = writeBatch(db); S.paquetes.forEach((p) => bt.update(doc(db, 'paquetes', p.id), { precio: nuevoPrecio(p) })); await bt.commit(); S.dirty = false;
+      return toast('Precios actualizados. Pulsa "Publicar cambios" para verlos en el sitio.');
+    }
     if (b.dataset.seedpaq !== undefined) { const bt = writeBatch(db); PAQ_ACTUALES.forEach((p, i) => bt.set(doc(collection(db, 'paquetes')), { ...p, orden: i, activo: true })); await bt.commit(); return toast('Paquetes importados'); }
     if (b.dataset.addpaq !== undefined) { await setDoc(doc(collection(db, 'paquetes')), { nombre: 'Nuevo', precio: 0, destacado: '', items: [], orden: S.paquetes.length, activo: false }); return toast('Paquete creado (oculto hasta que lo actives)'); }
     const card = b.closest('.card'); if (!card) return; const id = card.dataset.id, p = S.paquetes.find((x) => x.id === id);
@@ -485,6 +511,7 @@ function vAjustes(v) {
    <div class="card"><h3>Sitio público</h3>
     <label class="mt">WhatsApp de contacto (con código de país)<input id="sWa" value="${esc(st.whatsapp || '50240564500')}"></label>
     <label class="mt">Texto bajo "Paquetes"<input id="sDesc" value="${esc(st.descPaquetes ?? 'Todos incluyen 5 horas de servicio, música al gusto del cliente')}"></label>
+    <label class="mt">Aviso de zona / costo fuera de la capital (sale bajo los paquetes; déjalo vacío para ocultarlo)<textarea id="sZona" style="min-height:70px">${esc(st.notaZona ?? ZONA_DEF)}</textarea></label>
     <label class="mt">Nota bajo la galería<input id="sNota" value="${esc(st.notaGaleria ?? '💡 Imagenes solo con fines ilustrativos')}"></label>
     <button class="btn btn-primary mt" data-save-sitio>Guardar sitio</button></div>
    <div class="card"><h3>Cotizaciones</h3>
@@ -506,7 +533,7 @@ function vAjustes(v) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.bkOut !== undefined) { const u = URL.createObjectURL(new Blob([JSON.stringify(exportAll())], { type: 'application/json' })); const a = document.createElement('a'); a.href = u; a.download = 'respaldo-excess-' + hoy() + '.json'; a.click(); }
     if (b.dataset.resetPub !== undefined) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Seguro? Se pierden los cambios no publicados'; return; } await resetPublic(); await importarPublicado(); S.dirty = false; toast('Se recargó lo publicado'); }
-    if (b.dataset.saveSitio !== undefined) { await setDoc(doc(db, 'config', 'sitio'), { whatsapp: $('#sWa').value.replace(/\D/g, ''), descPaquetes: $('#sDesc').value, notaGaleria: $('#sNota').value }); S.dirty = false; toast('Sitio actualizado'); }
+    if (b.dataset.saveSitio !== undefined) { await setDoc(doc(db, 'config', 'sitio'), { whatsapp: $('#sWa').value.replace(/\D/g, ''), descPaquetes: $('#sDesc').value, notaZona: $('#sZona').value.trim(), notaGaleria: $('#sNota').value }); S.dirty = false; toast('Sitio actualizado'); }
     if (b.dataset.addEm !== undefined) { S.interno.emisores.push({ id: 'em-' + uid(), nombre: '', cargo: '', tel: '', email: '' }); S.dirty = false; rerender(true); }
     if (b.dataset.addArt !== undefined) { S.interno.articulos.push({ id: 'a-' + uid(), desc: '', precio: 0 }); S.dirty = false; rerender(true); }
     if (b.dataset.saveInt !== undefined) {

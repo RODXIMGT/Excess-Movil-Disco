@@ -36,6 +36,7 @@ async function init() {
     }
   }
   if (sitio.descPaquetes) document.getElementById('paquetes-desc').textContent = sitio.descPaquetes;
+  if (sitio.notaZona !== undefined) { const z = document.getElementById('paquetes-zona'); if (z) z.textContent = sitio.notaZona ? '📍 ' + sitio.notaZona : ''; }
 
   // ── Galería ──
   const fotos = (J.galeria || []).filter((f) => f.activo !== false && f.src);
