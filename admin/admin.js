@@ -15,7 +15,7 @@ const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const hoy = () => new Date().toISOString().slice(0, 10);
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const fechaLarga = (f) => { if (!f) return '—'; const [y, m, d] = f.split('-').map(Number); return `${d} de ${MESES[m - 1].toLowerCase()} de ${y}`; };
-const toast = (t) => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (e.hidden = true), 2600); };
+const toast = (t, ms = 2600) => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (e.hidden = true), ms); };
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 const DEF_INTERNO = {
@@ -115,7 +115,7 @@ async function publicar() {
     j.galeria.forEach((g, i) => bt.set(doc(collection(db, 'galeria')), { ...g, orden: i }));
     await bt.commit(); await marcarPublicado(j.actualizado);
     toast('Publicado ✔ — se verá en el sitio en ~1 minuto');
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast('No se publicó: ' + e.message, 20000); }
   b.disabled = false; barraPub();
 }
 function barraPub() { const b = $('#btnPub'); if (!b) return; const p = pendiente(); b.textContent = p ? 'Publicar cambios ●' : 'Publicado ✔'; b.className = 'btn ' + (p ? 'btn-pink' : 'btn-ghost'); }
