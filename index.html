@@ -1,273 +1,133 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EXCESS Móvil Disco — Guatemala</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Excess Móvil Disco | Sonido y luces para eventos en Guatemala</title>
+  <meta name="description" content="Equipo profesional de sonido y luces para tu evento en Guatemala. Elige tu paquete, míralo montado en 3D y solicítalo por WhatsApp.">
+  <meta name="theme-color" content="#0b0618">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_GT">
+  <meta property="og:title" content="Excess Móvil Disco">
+  <meta property="og:description" content="Sonido y luces para tu evento. Elige tu paquete y míralo montado.">
+  <meta property="og:url" content="https://excess-movil-disco.vercel.app/">
+  <meta property="og:image" content="https://excess-movil-disco.vercel.app/assets/vista-previa.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="saltar" href="#paquetes">Ir a los paquetes</a>
 
-  <!-- ░░ NAVBAR ░░ -->
-  <nav class="nav">
-    <div class="nav-logo">EXCESS<span>DISCO</span></div>
-    <ul class="nav-links">
-      <li><a href="#paquetes">Paquetes</a></li>
-      <li><a href="#galeria">Galería</a></li>
-      <li><a href="#contacto">Contacto</a></li>
-    </ul>
-    <a href="#contacto" class="nav-cta">Solicitar Info</a>
+  <nav class="nav" id="nav" aria-label="Principal">
+    <a class="marca" href="#inicio">Excess</a>
+    <div class="nav-links">
+      <a href="#paquetes">Paquetes</a>
+      <a href="#galeria">Galería</a>
+      <a href="#contacto">Contacto</a>
+    </div>
   </nav>
 
-  <!-- ░░ HERO ░░ -->
-  <header class="hero">
-    <div class="hero-bg">
-      <div class="beam beam-1"></div>
-      <div class="beam beam-2"></div>
-      <div class="beam beam-3"></div>
-      <div class="particles" id="particles"></div>
+  <main>
+    <!-- Portada y paquetes comparten el mismo escenario 3D (escenario.js) -->
+    <div class="show" id="show">
+      <div class="lienzo"><canvas id="escenario" role="img" aria-label="Escenario en 3D con el equipo del paquete elegido"></canvas></div>
+
+      <header class="hero" id="inicio">
+        <h1 aria-label="Excess Móvil Disco"><span class="gigante" id="gigante" aria-hidden="true"><i>E</i><i>X</i><i>C</i><i>E</i><i>S</i><i>S</i></span></h1>
+        <div class="hero-pie">
+          <p class="hero-nombre" aria-hidden="true">Móvil Disco</p>
+          <p class="hero-sub">Sonido y luces profesionales para tu evento. Nosotros llevamos el equipo y lo dejamos sonando.</p>
+          <div class="acciones">
+            <a href="#paquetes" class="btn btn-luz">Ver paquetes montados</a>
+            <button type="button" class="btn btn-linea" id="sonido" aria-pressed="false"><span class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></span><span id="sonido-txt">Poner música</span></button>
+          </div>
+        </div>
+      </header>
+
+      <section id="paquetes" class="arma" aria-labelledby="arma-t">
+        <div class="arma-panel">
+          <h2 id="arma-t">Elige tu paquete y míralo montado</h2>
+          <p class="arma-desc" id="paquetes-desc">Todos incluyen 5 horas de servicio, música al gusto del cliente</p>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Paquetes"></div>
+          <div class="ficha" id="ficha" role="tabpanel" aria-live="polite"></div>
+        </div>
+      </section>
     </div>
-    <div class="hero-content">
-      <p class="hero-pre"></p>
-            <h1 class="hero-title">EXCESS MÓVIL DISCO</h1>
-      <p class="hero-sub">Equipo profesional de sonido y luces<br>para tu evento perfectamente iluminado</p>
-      <div class="hero-actions">
-        <a href="#paquetes" class="btn-primary">Ver Paquetes</a>
-        <a href="https://wa.me/50240564500?text=Hola!%20Me%20interesa%20información%20sobre%20Excess%20Móvil%20Disco" target="_blank" class="btn-whatsapp">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          WhatsApp
-        </a>
-      </div>
+
+    <!-- De día: comparación y montajes reales -->
+    <div class="dia">
+      <section class="ancho compara" id="compara" aria-labelledby="compara-t">
+        <h2 id="compara-t">Qué lleva cada paquete</h2>
+        <div class="tabla-marco" tabindex="0" role="region" aria-label="Comparación de paquetes"><table class="tabla" id="tabla"></table></div>
+        <p class="zona-nota" id="paquetes-zona">Precios para la ciudad de Guatemala y área metropolitana. Fuera de la capital el costo puede variar según la distancia: consúltanos y te cotizamos el traslado.</p>
+      </section>
+
+      <section class="ancho galeria" id="galeria" aria-labelledby="galeria-t">
+        <h2 id="galeria-t">Nuestros montajes</h2>
+        <div class="fotos" id="gallery-grid">
+          <button type="button" class="foto" style="--r:1.3333"><img src="imagenes/foto1.jpeg" alt="Montaje de Excess Móvil Disco" loading="lazy"></button>
+          <button type="button" class="foto" style="--r:1.3333"><img src="imagenes/foto2.jpeg" alt="Montaje de Excess Móvil Disco" loading="lazy"></button>
+          <button type="button" class="foto" style="--r:1.3333"><img src="imagenes/foto3.jpeg" alt="Montaje de Excess Móvil Disco" loading="lazy"></button>
+          <button type="button" class="foto" style="--r:1.7778"><img src="imagenes/foto4.jpg" alt="Montaje de Excess Móvil Disco" loading="lazy"></button>
+          <button type="button" class="foto" style="--r:1.3333"><img src="imagenes/foto5.jpg" alt="Montaje de Excess Móvil Disco" loading="lazy"></button>
+        </div>
+        <p class="gallery-hint" id="gallery-hint">Imágenes solo con fines ilustrativos</p>
+      </section>
     </div>
-    <div class="hero-scroll">SCROLL ↓</div>
-  </header>
 
-  <!-- ░░ PAQUETES ░░ -->
-  <section id="paquetes" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">EQUIPAMIENTO</span>
-        <h2 class="section-title">Nuestros Paquetes</h2>
-        <p class="section-desc" id="paquetes-desc">Todos incluyen 5 horas de servicio, música al gusto del cliente</p>
-      </div>
-
-      <div class="paquetes-grid" id="paquetes-grid">
-
-        <!-- PAQUETE BÁSICO -->
-        <div class="paquete">
-          <div class="paquete-tag">BÁSICO</div>
-          <div class="paquete-precio">Q.2,000<span>.00</span></div>
-          <ul class="paquete-items">
-            <li><span class="dot"></span>2 Bocinas JBL</li>
-            <li><span class="dot"></span>1 Subwoofer 18"</li>
-            <li><span class="dot"></span>4 Luces LED</li>
-            <li><span class="dot"></span>Stand de luces</li>
-            <li><span class="dot"></span>5 horas de servicio</li>
-            <li><span class="dot"></span>Música al gusto</li>
-          </ul>
-          <a href="https://wa.me/50240564500?text=Hola!%20Me%20interesa%20el%20Paquete%20Básico%20de%20Q.2,000" target="_blank" class="paquete-cta">Solicitar →</a>
+    <section class="contacto" id="contacto" aria-labelledby="contacto-t">
+      <div class="ancho contacto-grid">
+        <div>
+          <h2 id="contacto-t">Aparta tu fecha</h2>
+          <p class="contacto-intro">Llena los datos y se abre WhatsApp con tu mensaje listo para enviar.</p>
+          <dl class="datos">
+            <div><dt>Celular y WhatsApp</dt><dd><a href="tel:+50240564500" id="tel">4056-4500</a></dd></div>
+            <div><dt>Correo</dt><dd><a href="mailto:excessdiscomovil@gmail.com">excessdiscomovil@gmail.com</a></dd></div>
+            <div><dt>Cobertura</dt><dd>Guatemala y área metropolitana</dd></div>
+          </dl>
+          <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/50240564500?text=Hola!%20Me%20interesa%20contratar%20Excess%20Móvil%20Disco%20para%20mi%20evento.%20Necesito%20información."><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Escribir directo por WhatsApp</a>
         </div>
 
-        <!-- PAQUETE ESTÁNDAR -->
-        <div class="paquete paquete--popular">
-          <div class="paquete-badge">MÁS POPULAR</div>
-          <div class="paquete-tag">ESTÁNDAR</div>
-          <div class="paquete-precio">Q.2,800<span>.00</span></div>
-          <ul class="paquete-items">
-            <li><span class="dot"></span>4 Bocinas JBL</li>
-            <li><span class="dot"></span>4 Lámparas audio-color</li>
-            <li><span class="dot"></span>2 Mini cabezas móviles</li>
-            <li><span class="dot"></span>Stand de luces</li>
-            <li><span class="dot"></span>TV 50"</li>
-            <li><span class="dot"></span>5 horas de servicio</li>
-            <li><span class="dot"></span>Música al gusto</li>
-          </ul>
-          <a href="https://wa.me/50240564500?text=Hola!%20Me%20interesa%20el%20Paquete%20Estándar%20de%20Q.2,800" target="_blank" class="paquete-cta">Solicitar →</a>
-        </div>
-
-        <!-- PAQUETE PREMIUM -->
-        <div class="paquete">
-          <div class="paquete-tag">PREMIUM</div>
-          <div class="paquete-precio">Q.4,000<span>.00</span></div>
-          <ul class="paquete-items">
-            <li><span class="dot"></span>6 Bocinas JBL</li>
-            <li><span class="dot"></span>4 Lámparas audio-color</li>
-            <li><span class="dot"></span>2 Cristal Ball LED</li>
-            <li><span class="dot"></span>2 Mini cabezas móviles</li>
-            <li><span class="dot"></span>Stand de luces</li>
-            <li><span class="dot"></span>TV 50"</li>
-            <li><span class="dot"></span>5 horas de servicio</li>
-            <li><span class="dot"></span>Música al gusto</li>
-          </ul>
-          <a href="https://wa.me/50240564500?text=Hola!%20Me%20interesa%20el%20Paquete%20Premium%20de%20Q.4,000" target="_blank" class="paquete-cta">Solicitar →</a>
-        </div>
-
-        <!-- PAQUETE VIP -->
-        <div class="paquete paquete--vip">
-          <div class="paquete-tag">VIP</div>
-          <div class="paquete-precio">Q.5,000<span>.00</span></div>
-          <ul class="paquete-items">
-            <li><span class="dot"></span>6 Bocinas JBL</li>
-            <li><span class="dot"></span>4 Bocinas Sub piso 15"</li>
-            <li><span class="dot"></span>8 Lámparas audio-color</li>
-            <li><span class="dot"></span>2 Cristal Ball LED</li>
-            <li><span class="dot"></span>4 Mini cabezas móviles</li>
-            <li><span class="dot"></span>Trusas para luces</li>
-            <li><span class="dot"></span>TV 50"</li>
-            <li><span class="dot"></span>5 horas de servicio</li>
-            <li><span class="dot"></span>Música al gusto</li>
-          </ul>
-          <a href="https://wa.me/50240564500?text=Hola!%20Me%20interesa%20el%20Paquete%20VIP%20de%20Q.5,000" target="_blank" class="paquete-cta">Solicitar →</a>
-        </div>
-
-      </div>
-      <p class="zona-nota" id="paquetes-zona">📍 Precios para la ciudad de Guatemala y área metropolitana. Fuera de la capital el costo puede variar según la distancia: consúltanos y te cotizamos el traslado.</p>
-    </div>
-  </section>
-
-  <!-- ░░ GALERÍA ░░ -->
-  <!-- 
-    ══════════════════════════════════════════════════════
-    CÓMO AGREGAR FOTOS A LA GALERÍA:
-    1. Copia tus fotos a la carpeta /imagenes/
-    2. En cada <div class="gallery-item"> cambia el src
-       del <img> por el nombre de tu foto
-    3. Puedes duplicar cualquier bloque gallery-item
-       para agregar más fotos
-    ══════════════════════════════════════════════════════
-  -->
-  <section id="galeria" class="section section--dark">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">NUESTRO TRABAJO</span>
-        <h2 class="section-title">Galería</h2>
-      </div>
-
-      <div class="gallery-grid" id="gallery-grid">
-        <!-- FOTO 1 — cambia src por tu foto -->
-        <div class="gallery-item">
-          <img src="imagenes/foto1.jpeg" alt=" " onerror="this.parentElement.classList.add('no-img')" />
-          <div class="gallery-overlay">
-            <span></span>
-          </div>
-        </div>
-        <!-- FOTO 2 -->
-        <div class="gallery-item">
-          <img src="imagenes/foto2.jpeg" alt="  " onerror="this.parentElement.classList.add('no-img')" />
-          <div class="gallery-overlay"><span></span></div>
-        </div>
-        <!-- FOTO 3 -->
-        <div class="gallery-item">
-          <img src="imagenes/foto3.jpeg" alt="" onerror="this.parentElement.classList.add('no-img')" />
-          <div class="gallery-overlay"><span></span></div>
-        </div>
-        <!-- FOTO 4 -->
-        <div class="gallery-item">
-          <img src="imagenes/foto4.jpg" alt=" " onerror="this.parentElement.classList.add('no-img')" />
-          <div class="gallery-overlay"><span></span></div>
-        </div>
-        <!-- FOTO 5 -->
-        <div class="gallery-item">
-          <img src="imagenes/foto5.jpg" alt=" " onerror="this.parentElement.classList.add('no-img')" />
-          <div class="gallery-overlay"><span></span></div>
-        </div>
-             </div>
-
-      <p class="gallery-hint" id="gallery-hint">💡 Imagenes solo con fines ilustrativos </p>
-    </div>
-  </section>
-
-  <!-- ░░ CONTACTO ░░ -->
-  <section id="contacto" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">HABLEMOS</span>
-        <h2 class="section-title">Solicita Información</h2>
-        <p class="section-desc">Contáctanos para coordinar tu evento</p>
-      </div>
-
-      <div class="contacto-grid">
-        <div class="contacto-info">
-          <div class="contacto-card">
-            <div class="contacto-icon">📱</div>
-            <div>
-              <p class="contacto-label">Celular / WhatsApp</p>
-              <p class="contacto-value"> 4056-4500</p>
-            </div>
-          </div>
-          <div class="contacto-card">
-            <div class="contacto-icon">✉️</div>
-            <div>
-              <p class="contacto-label">Email</p>
-              <p class="contacto-value">excessdiscomovil@gmail.com</p>
-            </div>
-          </div>
-          <div class="contacto-card">
-            <div class="contacto-icon">📍</div>
-            <div>
-              <p class="contacto-label">Cobertura</p>
-              <p class="contacto-value">Guatemala y área metropolitana</p>
-            </div>
-          </div>
-          <a href="https://wa.me/50240564500?text=Hola!%20Me%20interesa%20contratar%20Excess%20Móvil%20Disco%20para%20mi%20evento.%20Necesito%20información." target="_blank" class="btn-primary btn-whatsapp-full">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            Escríbenos por WhatsApp
-          </a>
-        </div>
-
-        <form class="contacto-form" onsubmit="enviarFormulario(event)">
-          <div class="form-group">
-            <label>Nombre completo</label>
-            <input type="text" id="nombre" placeholder="Tu nombre" required />
-          </div>
-          <div class="form-group">
-            <label>WhatsApp / Teléfono</label>
-            <input type="tel" id="telefono" placeholder="Tu número" required />
-          </div>
-          <div class="form-group">
-            <label>Fecha del evento</label>
-            <input type="date" id="fecha" required />
-          </div>
-          <div class="form-group">
-            <label>Zona del evento</label>
+        <form class="form" onsubmit="enviarFormulario(event)">
+          <div class="campo"><label for="nombre">Nombre completo</label><input type="text" id="nombre" autocomplete="name" required></div>
+          <div class="campo"><label for="telefono">WhatsApp o teléfono</label><input type="tel" id="telefono" autocomplete="tel" inputmode="tel" required></div>
+          <div class="campo"><label for="fecha">Fecha del evento</label><input type="date" id="fecha" required></div>
+          <div class="campo"><label for="zona">Zona del evento</label>
             <select id="zona">
               <option>Ciudad de Guatemala</option>
               <option>Área metropolitana</option>
               <option>Fuera de la capital (el traslado se cotiza)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Paquete de interés</label>
-            <select id="paquete" data-fallback>
-              <option value="">Seleccionar...</option>
-              <option>Básico — Q.2,000</option>
-              <option>Estándar — Q.2,800</option>
-              <option>Premium — Q.4,000</option>
-              <option>VIP — Q.5,000</option>
-              <option>Otro / Consultar</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Mensaje</label>
-            <textarea id="mensaje" rows="3" placeholder="Cuéntanos sobre tu evento..."></textarea>
-          </div>
-          <button type="submit" class="btn-primary btn-full">Enviar por WhatsApp →</button>
+            </select></div>
+          <div class="campo campo-todo"><label for="paquete">Paquete de interés</label>
+            <select id="paquete"><option value="">Seleccionar...</option><option>Otro / Consultar</option></select></div>
+          <div class="campo campo-todo"><label for="mensaje">Cuéntanos de tu evento (opcional)</label><textarea id="mensaje" rows="3" placeholder="Tipo de evento, horario, lugar, cuántas personas"></textarea></div>
+          <button type="submit" class="btn btn-luz campo-todo">Enviar por WhatsApp</button>
         </form>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <!-- ░░ FOOTER ░░ -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-logo">EXCESS<span>DISCO</span></div>
-      <p>Rodrigo Ramos · Cel. 4056-4500 · excessdiscomovil@gmail.com</p>
-      <p class="footer-copy">© 2025 Excess Móvil Disco. Guatemala. <a href="admin/" class="admin-lock" aria-label="Acceso administración" title="Administración" rel="nofollow">🔒</a></p>
+  <footer class="pie">
+    <div class="ancho">
+      <p>Excess Móvil Disco, Guatemala. Atiende Rodrigo Ramos, cel. <span class="tel-txt">4056-4500</span>.</p>
+      <p>© 2026 <a href="admin/" class="admin-lock" aria-label="Acceso administración" title="Administración" rel="nofollow"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></p>
     </div>
   </footer>
 
+  <dialog class="visor" id="visor" aria-label="Foto ampliada">
+    <img id="visor-img" alt="">
+    <p id="visor-txt"></p>
+    <button type="button" class="visor-b visor-x" data-v="x" aria-label="Cerrar">✕</button>
+    <button type="button" class="visor-b visor-a" data-v="-1" aria-label="Foto anterior">‹</button>
+    <button type="button" class="visor-b visor-s" data-v="1" aria-label="Foto siguiente">›</button>
+  </dialog>
+
+  <!-- Respaldo: solo se usa si data/site.json no carga. Los precios reales se cambian en el panel. -->
+  <script type="application/json" id="respaldo">{"sitio":{"notaZona":"Precios para la ciudad de Guatemala y área metropolitana. Fuera de la capital el costo puede variar según la distancia: consúltanos y te cotizamos el traslado."},"paquetes":[{"nombre":"Básico","precio":1800,"destacado":"","items":["2 Bocinas JBL","1 Subwoofer 18\"","4 Luces LED","Stand de luces","5 horas de servicio","Música al gusto"],"wa":"","activo":true},{"nombre":"Estándar","precio":2300,"destacado":"popular","items":["4 Bocinas JBL","4 Lámparas audio-color","2 Mini cabezas móviles","Stand de luces","TV 50\"","5 horas de servicio","Música al gusto"],"wa":"","activo":true},{"nombre":"Premium","precio":3500,"destacado":"","items":["6 Bocinas JBL","4 Lámparas audio-color","2 Cristal Ball LED","2 Mini cabezas móviles","Stand de luces","TV 50\"","5 horas de servicio","Música al gusto"],"wa":"","activo":true},{"nombre":"VIP","precio":4300,"destacado":"vip","items":["6 Bocinas JBL","4 Bocinas Sub piso 15\"","8 Lámparas audio-color","2 Cristal Ball LED","4 Mini cabezas móviles","Trusas para luces","TV 50\"","5 horas de servicio","Música al gusto"],"wa":"","activo":true}]}</script>
   <script src="script.js"></script>
   <script type="module" src="public.js"></script>
 </body>

@@ -36,3 +36,11 @@ Agrega a tu sitio actual un panel en `/admin` para editar paquetes, fotos, hacer
 - **Número de WhatsApp:** el sitio usaba 4056-4500 en los botones y 5309-1066 en el formulario. Ahora todo usa el número de *Ajustes* (por defecto 4056-4500). Cámbialo ahí si el del formulario era el correcto.
 - Cotizaciones: numeración `EXC-0001…`, estados borrador/enviada/confirmada/rechazada/cancelada, aviso si confirmas una fecha que ya está ocupada, PDF A4 con el nombre y teléfono de quien emite.
 - El panel lleva `noindex`, pero no está enlazado desde el sitio; entra escribiendo la ruta.
+
+## Diseño del sitio público (diciembre 2026)
+- `escenario.js` arma el escenario 3D leyendo la lista "Incluye" de cada paquete. Pon la cantidad al inicio de la línea: `4 Bocinas JBL`, `2 Mini cabezas móviles`.
+- Palabras que reconoce: bocina, sub/subwoofer, lámpara o luces, cabeza móvil, cristal/ball, trusa, stand, TV/pantalla, humo, micrófono. Lo demás sale en la lista y en la tabla, pero no se dibuja.
+- `public.js` dibuja paquetes, tabla y galería desde `data/site.json`. `script.js` tiene el formulario, el visor de fotos y la música. `assets/` guarda tipografías, three.js, ícono y la imagen que sale al compartir el enlace.
+- La música se genera en el navegador; no usa canciones de terceros.
+- Si el equipo no soporta 3D, se muestra una foto real en la portada.
+- Los precios se cambian solo en el panel.
